@@ -1,16 +1,23 @@
 {
-  "name": "cc-trace",
+  "name": "llm-dashboard",
   "version": "0.1.0",
-  "description": "Local, zero-setup observability viewer for Claude Code sessions: tokens, tools, subagents, context growth, and why.",
+  "description": "Local Claude Code dashboard: token usage, subagents, context growth and what to change. One command, no setup, no hooks, no cloud.",
   "keywords": [
     "claude",
     "claude-code",
+    "anthropic",
+    "dashboard",
     "observability",
-    "tokens",
-    "usage",
-    "cli",
-    "session-viewer"
+    "token-usage",
+    "token-tracker",
+    "context-window",
+    "subagents",
+    "prompt-cache",
+    "developer-tools",
+    "session-viewer",
+    "cli"
   ],
+  "author": "Divyansh Vinod Gusain",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -22,7 +29,7 @@
   },
   "type": "module",
   "bin": {
-    "cc-trace": "dist/server/cli.js"
+    "llm-dashboard": "dist/server/cli.js"
   },
   "files": [
     "dist/server",

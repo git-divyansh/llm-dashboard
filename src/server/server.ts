@@ -15,7 +15,7 @@ export interface ServerOptions {
   port: number;
   host?: string;
   defaultProject: string | null;
-  /** Directory holding config.json (default ~/.cc-trace). */
+  /** Directory holding config.json (default ~/.llm-dashboard). */
   configDir?: string;
   webRoot?: string;
   /** Try port, port+1, ... up to this many extra ports if busy. Default 10. */
@@ -46,9 +46,9 @@ const DEV_ORIGINS = new Set(["http://localhost:5173", "http://127.0.0.1:5173"]);
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 const MAX_BODY = 64 * 1024;
 
-const NOT_BUILT_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>cc-trace</title></head>
+const NOT_BUILT_HTML = `<!doctype html><html><head><meta charset="utf-8"><title>llm-dashboard</title></head>
 <body style="font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;line-height:1.5">
-<h1>cc-trace</h1><p><strong>UI not built:</strong> run <code>npm run build:web</code> (or use <code>npm run dev:web</code>).</p>
+<h1>llm-dashboard</h1><p><strong>UI not built:</strong> run <code>npm run build:web</code> (or use <code>npm run dev:web</code>).</p>
 <p>The API is running: <a href="/api/projects">/api/projects</a>, <a href="/api/sessions">/api/sessions</a>, <a href="/api/usage">/api/usage</a>.</p>
 </body></html>`;
 
@@ -193,7 +193,7 @@ export async function startServer(opts: ServerOptions): Promise<RunningServer> {
 
   const server = createServer((req, res) => {
     handle(req, res).catch((err) => {
-      console.error(`[cc-trace] ${req.method} ${req.url}: ${(err as Error).stack ?? err}`);
+      console.error(`[llm-dashboard] ${req.method} ${req.url}: ${(err as Error).stack ?? err}`);
       if (!res.headersSent) json(res, 500, { error: "internal error" });
       else res.end();
     });

@@ -95,11 +95,11 @@ export const GLOSSARY = {
   },
   planVsEstimate: {
     term: "Plan % vs estimate",
-    def: "Plan % is the exact figure Claude Code receives from Anthropic, captured from its status line. The estimate counts weighted tokens in local logs against limits you set, because plans don't publish token numbers. Run `cc-trace setup-statusline` once to get exact plan %.",
+    def: "Plan % is the exact figure Claude Code receives from Anthropic, captured from its status line. The estimate counts weighted tokens in local logs against limits you set, because plans don't publish token numbers. Run `llm-dashboard setup-statusline` once to get exact plan %.",
   },
   reported: {
     term: "Reported by Claude Code",
-    def: "Claude Code's own running cost record for this session. cc-trace counts tokens independently from the log; the two should match closely.",
+    def: "Claude Code's own running cost record for this session. llm-dashboard counts tokens independently from the log; the two should match closely.",
   },
   live: {
     term: "Live",

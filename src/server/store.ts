@@ -300,7 +300,7 @@ export class Store {
       e.dirty = false;
       this.version++;
     } catch (err) {
-      console.error(`[cc-trace] failed to parse ${e.file}: ${(err as Error).message}`);
+      console.error(`[llm-dashboard] failed to parse ${e.file}: ${(err as Error).message}`);
       e.dirty = false; // don't retry until the file changes again
       e.parsedSig = before.sig;
       e.seenSig = before.sig;

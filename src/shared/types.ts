@@ -176,7 +176,7 @@ export interface UsageStatus {
   weekResetsAt: string;
   /** "weighted" tokens = input + cacheCreation + output (cache reads excluded, they're cheap). */
   countingRule: string;
-  /** Exact plan usage captured from Claude Code's status line (`cc-trace statusline`); null if never captured. */
+  /** Exact plan usage captured from Claude Code's status line (`llm-dashboard statusline`); null if never captured. */
   plan: PlanLimits | null;
 }
 
@@ -227,7 +227,7 @@ export interface Project {
   isLive: boolean;
 }
 
-/** Saved in ~/.cc-trace/projects.json. PUT /api/projects/merge {into: projectId, dirs: string[]}; DELETE /api/projects/merge/:projectDir */
+/** Saved in ~/.llm-dashboard/projects.json. PUT /api/projects/merge {into: projectId, dirs: string[]}; DELETE /api/projects/merge/:projectDir */
 export interface ProjectIdentityStore {
   /** projectDir -> identity key, remembered while the folder still existed (survives later renames). */
   identities: Record<string, { key: string; source: "git-remote" | "git-root-commit"; cwd: string; seenAt: string }>;

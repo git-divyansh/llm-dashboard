@@ -13,7 +13,7 @@ All JSON. Types live in `src/shared/types.ts`.
 | GET | `/api/sessions/:id` | `SessionDetail` (404 if unknown) |
 | GET | `/api/insights?project=<projectId \| projectDir>&days=<n>` | `Insights` (omit project = all; days default 30, 0 = all time) |
 | GET | `/api/usage` | `UsageStatus` |
-| PUT | `/api/limits` | body `Partial<LimitsConfig>`, returns `UsageStatus`; saved to `~/.cc-trace/config.json` |
+| PUT | `/api/limits` | body `Partial<LimitsConfig>`, returns `UsageStatus`; saved to `~/.llm-dashboard/config.json` |
 | GET | `/api/events` | SSE stream of `LiveEvent` (JSON in `data:`) |
 | GET | `/*` | static web UI from `dist/web` (SPA fallback to index.html) |
 
@@ -22,12 +22,12 @@ The first SSE message is always `hello`, with `defaultProject` = the `Project.id
 ## Projects and renamed folders
 
 Claude Code names `~/.claude/projects/<folder>` after the cwd, so renaming or moving a repo starts a new folder.
-cc-trace groups folders into a `Project` (`src/server/identity.ts`):
+llm-dashboard groups folders into a `Project` (`src/server/identity.ts`):
 
 1. Manual merges (`PUT /api/projects/merge`) win.
 2. Same repo identity, read from disk without running git: `git:<origin url>` (host lower-cased; ssh/https/credentials/port/`.git` normalized away),
    else `git-root:<root commit sha>` (reflog's initial commit, or walking loose objects). A cwd below the repo root adds `#<subdir>`.
-   Each folder's identity is saved in `~/.cc-trace/projects.json` while it exists, so it still matches after the folder is gone.
+   Each folder's identity is saved in `~/.llm-dashboard/projects.json` while it exists, so it still matches after the folder is gone.
 3. Otherwise one folder = one project (`id = "dir:<projectDir>"`).
 
 `?project=` takes a `Project.id` (all its folders) or a raw projectDir (that folder only). Suggestions: same folder name

@@ -1,7 +1,7 @@
 // Project identity: keeps a project's history together when its folder is renamed or moved.
 // Claude Code names ~/.claude/projects/<folder> after the cwd, so a rename starts a new folder.
 // We identify the repo behind each folder without running git (read .git/config, refs, loose objects),
-// remember it in ~/.cc-trace/projects.json while the folder exists, and group folders by it.
+// remember it in ~/.llm-dashboard/projects.json while the folder exists, and group folders by it.
 import { copyFile, mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -301,7 +301,7 @@ export class ProjectIdentities {
       }
       out.set(d.projectDir, await p);
     }));
-    if (this.dirty) await this.save().catch((e) => this.log(`[cc-trace] could not save ${this.file}: ${(e as Error).message}`));
+    if (this.dirty) await this.save().catch((e) => this.log(`[llm-dashboard] could not save ${this.file}: ${(e as Error).message}`));
     return out;
   }
 
@@ -363,11 +363,11 @@ export class ProjectIdentities {
       if (!this.file) return;
       let text: string;
       try { text = await readFile(this.file, "utf8"); } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== "ENOENT") this.log(`[cc-trace] could not read ${this.file}: ${(e as Error).message}`);
+        if ((e as NodeJS.ErrnoException).code !== "ENOENT") this.log(`[llm-dashboard] could not read ${this.file}: ${(e as Error).message}`);
         return;
       }
       try { this.data = sanitize(JSON.parse(text)); } catch (e) {
-        this.log(`[cc-trace] ${this.file} is not valid JSON (${(e as Error).message}); saved a copy as projects.json.bak`);
+        this.log(`[llm-dashboard] ${this.file} is not valid JSON (${(e as Error).message}); saved a copy as projects.json.bak`);
         await copyFile(this.file, this.file + ".bak").catch(() => {});
       }
     })();

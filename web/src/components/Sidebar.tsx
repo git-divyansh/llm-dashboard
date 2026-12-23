@@ -42,7 +42,7 @@ export function Sidebar(p: Props) {
         <span className="brand-mark" aria-hidden>
           <svg width="14" height="14" viewBox="0 0 14 14"><path d="M1 12h2V7H1zM5 12h2V2H5zM9 12h2V5H9z" fill="currentColor" /><path d="M0 13.25h14" stroke="currentColor" strokeWidth="1" /></svg>
         </span>
-        <span className="brand-name">cc-trace</span>
+        <span className="brand-name">llm-dashboard</span>
         <span className={`conn conn-${p.mock ? "mock" : p.conn}`} title={p.mock ? "Mock data (?mock=1)" : connTitle(p.conn)}>
           <i aria-hidden />{p.mock ? "mock" : p.conn === "open" ? "live" : p.conn === "connecting" ? "connecting" : "offline"}
         </span>

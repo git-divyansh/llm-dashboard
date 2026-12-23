@@ -81,7 +81,7 @@ function Reported({ d }: { d: SessionDetail }) {
     <span className={`reported${diff != null && (ours > theirs ? diff >= 0.02 : diff >= 0.15) ? " is-off" : ""}`}>
       Claude Code: <b className="num">${r.totalCostUSD.toFixed(2)}</b>
       {verdict && <span className="dim"> · {verdict}</span>}
-      <Tip term="reported" text={theirs > 0 ? <>Claude Code counted <b>{theirs.toLocaleString()}</b> weighted tokens (input + cache write + output) in its latest run; cc-trace counted <b>{ours.toLocaleString()}</b> from the log in the same window. Small gaps are background requests Claude Code doesn't log.</> : undefined} />
+      <Tip term="reported" text={theirs > 0 ? <>Claude Code counted <b>{theirs.toLocaleString()}</b> weighted tokens (input + cache write + output) in its latest run; llm-dashboard counted <b>{ours.toLocaleString()}</b> from the log in the same window. Small gaps are background requests Claude Code doesn't log.</> : undefined} />
     </span>
   );
 }

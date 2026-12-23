@@ -71,9 +71,9 @@ export function weekStart(now: Date, weekStartsOn: number): Date {
 
 export interface UsagePoint { t: number; tokens: number }
 
-// ---- Exact plan usage, captured from Claude Code's status line (`cc-trace statusline`) ----
+// ---- Exact plan usage, captured from Claude Code's status line (`llm-dashboard statusline`) ----
 
-/** File in the config dir (next to config.json) that `cc-trace statusline` writes. */
+/** File in the config dir (next to config.json) that `llm-dashboard statusline` writes. */
 export const STATUSLINE_FILE = "statusline.json";
 /** A capture older than this is flagged stale (Claude Code only re-runs the status line on activity). */
 export const PLAN_STALE_MS = 10 * 60_000;

@@ -1,4 +1,4 @@
-// `cc-trace statusline`: a Claude Code status line command that records exact plan usage.
+// `llm-dashboard statusline`: a Claude Code status line command that records exact plan usage.
 // Claude Code pipes session JSON (incl. rate_limits.five_hour / seven_day) to it on every update;
 // we save the latest snapshot to <configDir>/statusline.json and print one short line.
 // Hot path: sync fs only, no heavy imports, never throws, prints at most what the chained command prints.
@@ -89,7 +89,7 @@ export function formatLine(s: StatuslineSnapshot, now: Date = new Date()): strin
   if (fh) parts.push(`5h ${Math.round(fh.usedPercentage)}% (${untilText(Date.parse(fh.resetsAt) - t)})`);
   if (sd) parts.push(`7d ${Math.round(sd.usedPercentage)}%`);
   if (s.session.contextUsedPercentage !== null) parts.push(`ctx ${Math.round(s.session.contextUsedPercentage)}%`);
-  return parts.length ? parts.join(" · ") : "cc-trace";
+  return parts.length ? parts.join(" · ") : "llm-dashboard";
 }
 
 function readJsonFile(file: string): unknown {
@@ -119,9 +119,9 @@ function windowsBash(env: NodeJS.ProcessEnv): string | null {
 /** Run the user's previous status line command with the same stdin; its stdout, or null on failure/empty. */
 function runChain(cmd: string, input: string, env: NodeJS.ProcessEnv): string | null {
   try {
-    const childEnv = { ...env, CC_TRACE_CHAINED: "1" };
+    const childEnv = { ...env, LLM_DASHBOARD_CHAINED: "1" };
     const opts = { input, encoding: "utf8" as const, timeout: CHAIN_TIMEOUT_MS, windowsHide: true, env: childEnv, maxBuffer: MAX_STDIN };
-    const shell = env.CC_TRACE_CHAIN_SHELL || (process.platform === "win32" ? windowsBash(env) : null);
+    const shell = env.LLM_DASHBOARD_CHAIN_SHELL || (process.platform === "win32" ? windowsBash(env) : null);
     const r = shell ? spawnSync(shell, ["-c", cmd], opts) : spawnSync(cmd, { ...opts, shell: true });
     if (r.error || r.status !== 0 || typeof r.stdout !== "string") return null;
     const out = r.stdout.replace(/\r?\n$/, "");
@@ -141,7 +141,7 @@ export interface StatuslineOptions {
 export function handleStatusline(raw: string, opts: StatuslineOptions = {}): string {
   const env = opts.env ?? process.env;
   const now = opts.now ?? new Date();
-  let line = "cc-trace";
+  let line = "llm-dashboard";
   try {
     let input: unknown = null;
     try { input = JSON.parse(raw); } catch { /* not JSON: still print something */ }
@@ -154,8 +154,8 @@ export function handleStatusline(raw: string, opts: StatuslineOptions = {}): str
     }
     line = formatLine(snap, now);
   } catch { /* keep the fallback line */ }
-  const chain = env.CC_TRACE_CHAIN;
-  if (chain && chain.trim() && !env.CC_TRACE_CHAINED) {
+  const chain = env.LLM_DASHBOARD_CHAIN;
+  if (chain && chain.trim() && !env.LLM_DASHBOARD_CHAINED) {
     const out = runChain(chain, raw, env);
     if (out !== null) return out;
   }
@@ -183,14 +183,14 @@ function readStdin(timeoutMs: number): Promise<string> {
   });
 }
 
-/** Entry point for `cc-trace statusline`. */
+/** Entry point for `llm-dashboard statusline`. */
 export async function runStatuslineCli(): Promise<void> {
-  let out = "cc-trace";
+  let out = "llm-dashboard";
   try { out = handleStatusline(await readStdin(1000)); } catch { /* print the fallback */ }
   process.stdout.write(out + "\n", () => process.exit(0));
 }
 
-// ---- `cc-trace setup-statusline` ----
+// ---- `llm-dashboard setup-statusline` ----
 
 function claudeSettingsPath(env: NodeJS.ProcessEnv): string {
   return join(env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude"), "settings.json");
@@ -205,7 +205,7 @@ export function statuslineCommand(cliPath: string): string {
   return `node ${ts}${quoteArg(fwd(cliPath))} statusline`;
 }
 
-/** Text printed by `cc-trace setup-statusline`. Reads (never writes) Claude Code's settings.json. */
+/** Text printed by `llm-dashboard setup-statusline`. Reads (never writes) Claude Code's settings.json. */
 export function setupStatuslineText(cliPath: string, env: NodeJS.ProcessEnv = process.env): string {
   const settingsPath = claudeSettingsPath(env);
   const settings = obj(readJsonFile(settingsPath));
@@ -213,36 +213,36 @@ export function setupStatuslineText(cliPath: string, env: NodeJS.ProcessEnv = pr
   const command = statuslineCommand(cliPath);
   const snippet = JSON.stringify({ statusLine: { type: "command", command, padding: 0 } }, null, 2);
   const lines = [
-    "Show exact plan usage (5-hour and weekly %) in cc-trace.",
+    "Show exact plan usage (5-hour and weekly %) in llm-dashboard.",
     "",
-    `Add this key to ${settingsPath} (cc-trace never edits that file):`,
+    `Add this key to ${settingsPath} (llm-dashboard never edits that file):`,
     "",
     snippet,
     "",
   ];
-  if (existing && /\bstatusline\b/.test(existing) && /cc-trace|cli\.(js|ts)/.test(existing)) {
-    lines.push("Your status line already runs cc-trace. Nothing to do.", "");
+  if (existing && /\bstatusline\b/.test(existing) && /llm-dashboard|cli\.(js|ts)/.test(existing)) {
+    lines.push("Your status line already runs llm-dashboard. Nothing to do.", "");
   } else if (existing) {
     lines.push(
-      "You already have a status line. To keep it, also add this top-level key; cc-trace runs",
+      "You already have a status line. To keep it, also add this top-level key; llm-dashboard runs",
       "that command with the same input and prints its output instead of its own line:",
       "",
-      JSON.stringify({ env: { CC_TRACE_CHAIN: existing } }, null, 2),
+      JSON.stringify({ env: { LLM_DASHBOARD_CHAIN: existing } }, null, 2),
       "",
       "(Or put it in the command itself, in Git Bash/sh syntax:",
-      `  CC_TRACE_CHAIN=${JSON.stringify(existing)} ${command} )`,
+      `  LLM_DASHBOARD_CHAIN=${JSON.stringify(existing)} ${command} )`,
       "",
     );
   } else {
     lines.push(
       "Already using another status line command? Keep it by also setting",
-      '  "env": { "CC_TRACE_CHAIN": "<that command>" }',
-      "and cc-trace will run it with the same input and print its output instead.",
+      '  "env": { "LLM_DASHBOARD_CHAIN": "<that command>" }',
+      "and llm-dashboard will run it with the same input and print its output instead.",
       "",
     );
   }
   if (/[\\/]_npx[\\/]/.test(cliPath)) {
-    lines.push("Note: this path is in the npx cache and may disappear. Install for good with", "  npm i -g cc-trace", "then run cc-trace setup-statusline again.", "");
+    lines.push("Note: this path is in the npx cache and may disappear. Install for good with", "  npm i -g llm-dashboard", "then run llm-dashboard setup-statusline again.", "");
   }
   lines.push(
     "Notes",

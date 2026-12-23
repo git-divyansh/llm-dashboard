@@ -21,7 +21,7 @@ export function startWatcher(store: Store, emit: (e: LiveEvent) => void, opts: {
     try {
       for (const c of await store.scan()) emit(c);
     } catch (err) {
-      console.error(`[cc-trace] scan failed: ${(err as Error).message}`);
+      console.error(`[llm-dashboard] scan failed: ${(err as Error).message}`);
     } finally { scanning = false; }
   };
 
@@ -59,7 +59,7 @@ export function startWatcher(store: Store, emit: (e: LiveEvent) => void, opts: {
     try {
       fsw = watch(store.projectsDir, { recursive: true }, (_evt, filename) => onEvent(filename ? String(filename) : null));
       fsw.on("error", (err) => {
-        console.error(`[cc-trace] file watcher error (${err.message}); falling back to polling every ${POLL_MS / 1000}s`);
+        console.error(`[llm-dashboard] file watcher error (${err.message}); falling back to polling every ${POLL_MS / 1000}s`);
         fsw?.close(); fsw = null; startPolling();
       });
     } catch {

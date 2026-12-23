@@ -29,7 +29,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 const FOLDERS = [
   { projectDir: "Z--Projects-claude-tracker", cwd: "Z:\\Projects\\claude-tracker", git: null as string | null },
   { projectDir: "C--work-billing-api", cwd: "C:\\work\\billing-api", git: "github.com/acme/billing" as string | null },
-  { projectDir: "Z--Projects-cc-trace", cwd: "Z:\\Projects\\cc-trace", git: null as string | null },
+  { projectDir: "Z--Projects-llm-dashboard", cwd: "Z:\\Projects\\llm-dashboard", git: null as string | null },
   { projectDir: "C--work-billing-service", cwd: "C:\\work\\billing-service", git: "github.com/acme/billing" as string | null },
 ];
 const now = Date.now();
@@ -367,7 +367,7 @@ export function mockSuggestions(): MergeSuggestion[] {
   const a = groupKey(FOLDERS[0]);
   const b = groupKey(FOLDERS[2]);
   if (a === b || dismissed.includes([a, b].sort().join("|"))) return [];
-  return [{ projectIds: [a, b], reason: "same parent folder and similar name; Z:\\Projects\\cc-trace no longer exists and its last session ends where claude-tracker's first begins", confidence: "medium" }];
+  return [{ projectIds: [a, b], reason: "same parent folder and similar name; Z:\\Projects\\llm-dashboard no longer exists and its last session ends where claude-tracker's first begins", confidence: "medium" }];
 }
 export function mockMerge(into: string, dirs: string[]): void {
   for (const d of dirs) manual[d] = into;

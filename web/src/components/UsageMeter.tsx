@@ -47,7 +47,7 @@ export function UsageMeter({ usage, error, onUsage }: Props) {
           <span className="usage-src">
             <span className="usage-src-tag is-est">estimate</span>
             <Tip term={["planVsEstimate", "weighted"]} title="Get exact plan %"
-              text={<>Run <code>cc-trace setup-statusline</code> once. Claude Code then hands its exact plan usage to cc-trace on every status line refresh. Counting rule here: {usage.countingRule}.{staleNote}</>} />
+              text={<>Run <code>llm-dashboard setup-statusline</code> once. Claude Code then hands its exact plan usage to llm-dashboard on every status line refresh. Counting rule here: {usage.countingRule}.{staleNote}</>} />
           </span>
         </>
       )}

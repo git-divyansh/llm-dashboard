@@ -21,9 +21,9 @@ const INPUT = {
   },
 };
 const dirs: string[] = [];
-const tmp = () => { const d = mkdtempSync(join(tmpdir(), "cc-trace-sl-")); dirs.push(d); return d; };
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), "llm-dashboard-sl-")); dirs.push(d); return d; };
 after(() => { for (const d of dirs) rmSync(d, { recursive: true, force: true }); });
-const noChain = { CC_TRACE_CHAIN: "" } as NodeJS.ProcessEnv;
+const noChain = { LLM_DASHBOARD_CHAIN: "" } as NodeJS.ProcessEnv;
 
 test("buildSnapshot converts rate_limits and formatLine prints one short line", () => {
   const s = buildSnapshot(INPUT, null, NOW);
@@ -42,7 +42,7 @@ test("input without rate_limits keeps the previous plan data; passed windows are
   assert.deepEqual(s.fiveHour, first.fiveHour);
   assert.equal(s.session.id, "other");
   assert.equal(formatLine(s, new Date("2026-12-22T13:00:00Z")), "7d 18% · ctx 5%");
-  assert.equal(formatLine(buildSnapshot({}, null, NOW), NOW), "cc-trace");
+  assert.equal(formatLine(buildSnapshot({}, null, NOW), NOW), "llm-dashboard");
 });
 
 test("handleStatusline writes statusline.json that loadPlanLimits reads, with staleness", async () => {
@@ -65,38 +65,38 @@ test("handleStatusline writes statusline.json that loadPlanLimits reads, with st
 
 test("bad input never throws and still prints one line", () => {
   const dir = tmp();
-  assert.equal(handleStatusline("not json", { configDir: dir, env: noChain, now: NOW }), "cc-trace");
+  assert.equal(handleStatusline("not json", { configDir: dir, env: noChain, now: NOW }), "llm-dashboard");
   assert.deepEqual(readdirSync(dir), []);
   writeFileSync(join(dir, STATUSLINE_FILE), "{broken");
-  assert.equal(handleStatusline("{}", { configDir: dir, env: noChain, now: NOW }), "cc-trace");
+  assert.equal(handleStatusline("{}", { configDir: dir, env: noChain, now: NOW }), "llm-dashboard");
   assert.equal(planFromSnapshot({ planCapturedAt: "x", fiveHour: { usedPercentage: 1, resetsAt: "y" } }), null);
-  assert.equal(handleStatusline("{}", { configDir: join(dir, STATUSLINE_FILE, "nope"), env: noChain, now: NOW }), "cc-trace");
+  assert.equal(handleStatusline("{}", { configDir: join(dir, STATUSLINE_FILE, "nope"), env: noChain, now: NOW }), "llm-dashboard");
 });
 
-test("CC_TRACE_CHAIN runs the previous command with the same stdin; falls back on failure", () => {
+test("LLM_DASHBOARD_CHAIN runs the previous command with the same stdin; falls back on failure", () => {
   const dir = tmp();
   const echo = `node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log('old:'+JSON.parse(s).session_id))"`;
-  const env = { ...process.env, CC_TRACE_CHAIN: echo, CC_TRACE_CHAINED: "" };
+  const env = { ...process.env, LLM_DASHBOARD_CHAIN: echo, LLM_DASHBOARD_CHAINED: "" };
   assert.equal(handleStatusline(JSON.stringify(INPUT), { configDir: dir, env, now: NOW }), "old:abc");
   assert.ok(readFileSync(join(dir, STATUSLINE_FILE), "utf8").includes("42.2")); // snapshot still saved
-  const failing = { ...process.env, CC_TRACE_CHAIN: `node -e "process.exit(3)"`, CC_TRACE_CHAINED: "" };
+  const failing = { ...process.env, LLM_DASHBOARD_CHAIN: `node -e "process.exit(3)"`, LLM_DASHBOARD_CHAINED: "" };
   assert.match(handleStatusline(JSON.stringify(INPUT), { configDir: dir, env: failing, now: NOW }), /^5h 42%/);
-  const guarded = { ...env, CC_TRACE_CHAINED: "1" };
+  const guarded = { ...env, LLM_DASHBOARD_CHAINED: "1" };
   assert.match(handleStatusline(JSON.stringify(INPUT), { configDir: dir, env: guarded, now: NOW }), /^5h 42%/);
 });
 
-test("cc-trace statusline end to end: reads stdin, prints exactly one line", () => {
+test("llm-dashboard statusline end to end: reads stdin, prints exactly one line", () => {
   const dir = tmp();
   const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
   const soon = (h: number) => Math.round(Date.now() / 1000) + h * 3600;
   const input = { ...INPUT, rate_limits: { five_hour: { used_percentage: 42, resets_at: soon(2) }, seven_day: { used_percentage: 18, resets_at: soon(50) } } };
   const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", cli, "statusline"], {
-    input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, USERPROFILE: dir, HOME: dir, CC_TRACE_CHAIN: "" }, timeout: 10_000,
+    input: JSON.stringify(input), encoding: "utf8", env: { ...process.env, USERPROFILE: dir, HOME: dir, LLM_DASHBOARD_CHAIN: "" }, timeout: 10_000,
   });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.split("\n").filter(Boolean).length, 1);
   assert.match(r.stdout, /^5h 42% \(\d+h\d+m\) · 7d 18% · ctx 63%\n$/);
-  assert.ok(readFileSync(join(dir, ".cc-trace", STATUSLINE_FILE), "utf8").includes('"planCapturedAt"'));
+  assert.ok(readFileSync(join(dir, ".llm-dashboard", STATUSLINE_FILE), "utf8").includes('"planCapturedAt"'));
 });
 
 test("setup-statusline prints a snippet and chain instructions without touching settings", () => {
@@ -106,11 +106,11 @@ test("setup-statusline prints a snippet and chain instructions without touching 
   const settings = join(dir, "settings.json");
   const before = JSON.stringify({ statusLine: { type: "command", command: "bash ~/.claude/sl.sh" } });
   writeFileSync(settings, before);
-  const text = setupStatuslineText("/opt/cc-trace/dist/server/cli.js", { CLAUDE_CONFIG_DIR: dir });
-  assert.match(text, /"command": "node \/opt\/cc-trace\/dist\/server\/cli.js statusline"/);
-  assert.match(text, /"CC_TRACE_CHAIN": "bash ~\/.claude\/sl.sh"/);
+  const text = setupStatuslineText("/opt/llm-dashboard/dist/server/cli.js", { CLAUDE_CONFIG_DIR: dir });
+  assert.match(text, /"command": "node \/opt\/llm-dashboard\/dist\/server\/cli.js statusline"/);
+  assert.match(text, /"LLM_DASHBOARD_CHAIN": "bash ~\/.claude\/sl.sh"/);
   assert.match(text, /not sent to the\s+model/);
   assert.equal(readFileSync(settings, "utf8"), before);
-  writeFileSync(settings, JSON.stringify({ statusLine: { command: "node /opt/cc-trace/dist/server/cli.js statusline" } }));
-  assert.match(setupStatuslineText("/opt/cc-trace/dist/server/cli.js", { CLAUDE_CONFIG_DIR: dir }), /already runs cc-trace/);
+  writeFileSync(settings, JSON.stringify({ statusLine: { command: "node /opt/llm-dashboard/dist/server/cli.js statusline" } }));
+  assert.match(setupStatuslineText("/opt/llm-dashboard/dist/server/cli.js", { CLAUDE_CONFIG_DIR: dir }), /already runs llm-dashboard/);
 });

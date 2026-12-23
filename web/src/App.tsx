@@ -162,7 +162,7 @@ export function App() {
       setInsights(ins);
       setInsightsError(null);
     } catch (e) {
-      setInsightsError(e instanceof HttpError && e.status === 404 ? "This server has no /api/insights yet. Update cc-trace." : errMsg(e));
+      setInsightsError(e instanceof HttpError && e.status === 404 ? "This server has no /api/insights yet. Update llm-dashboard." : errMsg(e));
     } finally {
       setInsightsLoading(false);
     }
@@ -399,7 +399,7 @@ function FirstRun({ inProject }: { inProject?: boolean }) {
     <div className="first-run">
       <h1>{inProject ? "No sessions in this project yet." : "No Claude Code sessions found yet."}</h1>
       <p>
-        cc-trace reads the logs Claude Code already writes to <code>~/.claude/projects</code>.
+        llm-dashboard reads the logs Claude Code already writes to <code>~/.claude/projects</code>.
         It runs on your machine, makes no API calls, and adds zero tokens to your sessions.
       </p>
       <ol>
@@ -424,6 +424,6 @@ function ThemeToggle({ theme, onTheme }: { theme: Theme; onTheme: (t: Theme) => 
 }
 
 function errMsg(e: unknown): string {
-  if (e instanceof TypeError) return "Cannot reach the cc-trace server. Is it still running?";
+  if (e instanceof TypeError) return "Cannot reach the llm-dashboard server. Is it still running?";
   return e instanceof Error ? e.message : String(e);
 }

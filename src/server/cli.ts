@@ -16,7 +16,7 @@ const PORT_RETRIES = 10;
   const [maj, min] = process.versions.node.split(".").map(Number);
   if (maj < MIN_NODE[0] || (maj === MIN_NODE[0] && min < MIN_NODE[1])) {
     process.stderr.write(
-      `cc-trace needs Node.js ${MIN_NODE.join(".")} or later (you have ${process.versions.node}).\n` +
+      `llm-dashboard needs Node.js ${MIN_NODE.join(".")} or later (you have ${process.versions.node}).\n` +
       `Install the current LTS from https://nodejs.org (or: nvm install --lts), then run it again.\n`,
     );
     process.exit(1);
@@ -27,14 +27,14 @@ function version(): string {
   try { return JSON.parse(readFileSync(join(packageRoot, "package.json"), "utf8")).version ?? "?"; } catch { return "?"; }
 }
 
-const HELP = `cc-trace: see what Claude Code did, token by token. Local, costs zero tokens.
+const HELP = `llm-dashboard: see what Claude Code did, token by token. Local, costs zero tokens.
 
 Usage
-  cc-trace [options]        start the viewer and open it in your browser
-  cc-trace open             open the viewer that is already running
-  cc-trace setup-statusline print the settings.json snippet that shows exact
-                            plan usage (5-hour / weekly %) in cc-trace
-  cc-trace statusline       the status line command itself (Claude Code runs it)
+  llm-dashboard [options]        start the viewer and open it in your browser
+  llm-dashboard open             open the viewer that is already running
+  llm-dashboard setup-statusline print the settings.json snippet that shows exact
+                            plan usage (5-hour / weekly %) in llm-dashboard
+  llm-dashboard statusline       the status line command itself (Claude Code runs it)
 
 Options
   --port <n>            Port (default ${DEFAULT_PORT}; tries the next ${PORT_RETRIES} if busy)
@@ -48,13 +48,13 @@ Options
   -h, --help            Show this help
 
 Examples
-  npx cc-trace
-  npx cc-trace --port 5000 --no-open
-  npx cc-trace --projects-dir /mnt/c/Users/me/.claude/projects
+  npx llm-dashboard
+  npx llm-dashboard --port 5000 --no-open
+  npx llm-dashboard --projects-dir /mnt/c/Users/me/.claude/projects
 `;
 
 function fail(msg: string, code = 2): never {
-  process.stderr.write(`cc-trace: ${msg}\n${code === 2 ? 'Run "cc-trace --help" for usage.\n' : ""}`);
+  process.stderr.write(`llm-dashboard: ${msg}\n${code === 2 ? 'Run "llm-dashboard --help" for usage.\n' : ""}`);
   process.exit(code);
 }
 
@@ -74,7 +74,7 @@ function openBrowser(url: string): void {
   else run("xdg-open", [url]);
 }
 
-/** True if a cc-trace server answers at base (checked by the shape of GET /api/usage). */
+/** True if a llm-dashboard server answers at base (checked by the shape of GET /api/usage). */
 async function isTracker(base: string): Promise<boolean> {
   try {
     const r = await fetch(`${base}/api/usage`, { signal: AbortSignal.timeout(800) });
@@ -101,14 +101,14 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 function noSessionsHelp(looked: string[]): string {
   const where = looked.map((d) => `  ${d}`).join("\n");
   const wslTip = process.platform === "win32"
-    ? "  - Claude Code runs inside WSL? Run cc-trace inside WSL too, or pass\n" +
+    ? "  - Claude Code runs inside WSL? Run llm-dashboard inside WSL too, or pass\n" +
       "    --projects-dir \\\\wsl.localhost\\<distro>\\home\\<you>\\.claude\\projects\n"
     : isWsl()
       ? "  - Claude Code runs on Windows? Pass --projects-dir /mnt/c/Users/<you>/.claude/projects\n"
       : "";
   return `No Claude Code sessions found. Looked in:\n${where}\n\nWhat to do:\n` +
     "  - Use Claude Code once. It saves every session to ~/.claude/projects.\n" +
-    "  - Sessions somewhere else? cc-trace --projects-dir <folder>\n" + wslTip;
+    "  - Sessions somewhere else? llm-dashboard --projects-dir <folder>\n" + wslTip;
 }
 
 async function main(): Promise<void> {
@@ -151,7 +151,7 @@ async function main(): Promise<void> {
   if (command === "open") {
     const ports = portGiven ? [port] : Array.from({ length: PORT_RETRIES + 1 }, (_, i) => DEFAULT_PORT + i);
     const url = await findRunning(host, ports);
-    if (!url) fail(`no running cc-trace found on port ${portGiven ? port : `${DEFAULT_PORT}-${DEFAULT_PORT + PORT_RETRIES}`}. Start one with: cc-trace`, 1);
+    if (!url) fail(`no running llm-dashboard found on port ${portGiven ? port : `${DEFAULT_PORT}-${DEFAULT_PORT + PORT_RETRIES}`}. Start one with: llm-dashboard`, 1);
     process.stdout.write(`Opening ${url}\n`);
     openBrowser(url);
     return;
@@ -161,7 +161,7 @@ async function main(): Promise<void> {
   if (port !== 0) {
     const existing = await findRunning(host, [port]);
     if (existing) {
-      process.stdout.write(`cc-trace is already running at ${existing}${open ? " (opening it)" : ""}.\n` +
+      process.stdout.write(`llm-dashboard is already running at ${existing}${open ? " (opening it)" : ""}.\n` +
         `To start a second copy, pass a different --port.\n`);
       if (open) openBrowser(existing);
       return;
@@ -180,13 +180,13 @@ async function main(): Promise<void> {
   const { startServer } = await import("./server.ts");
   const app = await startServer({
     projectsDir, port, host, defaultProject, portRetries: PORT_RETRIES,
-    log: values.verbose ? (m) => process.stderr.write(`[cc-trace] ${m}\n`) : undefined,
+    log: values.verbose ? (m) => process.stderr.write(`[llm-dashboard] ${m}\n`) : undefined,
   });
   const projects = (await app.store.listProjects()).length;
 
   const lines = [
     "",
-    `  cc-trace ${version()}`,
+    `  llm-dashboard ${version()}`,
     "",
     `  Open      ${app.url}`,
     `  Sessions  ${fmt(app.store.size)} in ${fmt(projects)} project${projects === 1 ? "" : "s"}${app.store.size ? "" : " (new sessions appear live)"}`,
@@ -212,10 +212,10 @@ async function main(): Promise<void> {
 
 if (process.argv[2] === "statusline") {
   // Hot path, run by Claude Code on every update: skip arg parsing, never fail loudly.
-  import("./statusline.ts").then((m) => m.runStatuslineCli()).catch(() => { process.stdout.write("cc-trace\n"); });
+  import("./statusline.ts").then((m) => m.runStatuslineCli()).catch(() => { process.stdout.write("llm-dashboard\n"); });
 } else {
   main().catch((err) => {
-    process.stderr.write(`cc-trace: ${(err as Error).message}\n`);
+    process.stderr.write(`llm-dashboard: ${(err as Error).message}\n`);
     process.exit(1);
   });
 }

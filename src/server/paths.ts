@@ -14,7 +14,7 @@ export function defaultProjectsDir(env: NodeJS.ProcessEnv = process.env): string
 }
 
 export function defaultConfigDir(): string {
-  return join(homedir(), ".cc-trace");
+  return join(homedir(), ".llm-dashboard");
 }
 
 /** Claude Code's folder naming: every non-alphanumeric char of the cwd becomes '-'.
