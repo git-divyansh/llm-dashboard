@@ -69,6 +69,23 @@ Rules live in `src/analysis/recommendations.ts` (cross-session) and `src/analysi
 5. For UI changes, include a screenshot. Keep the plain, dense, tool-like look: no gradients, glass effects or emoji.
 6. Update `README.md` or `docs/API.md` when behaviour or the API changes.
 
+## Versions and releases
+
+llm-dashboard uses [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+
+- **PATCH** (0.1.1): bug fixes, docs and wording. No behaviour change you'd notice.
+- **MINOR** (0.2.0): new features or analysis rules that don't break anything.
+- **MAJOR** (1.0.0): changes that break the command line, the HTTP API or saved settings. Before 1.0.0, minor versions may include breaking changes, and the changelog says so.
+
+Every pull request that changes behaviour adds a line under **Unreleased** in `CHANGELOG.md`. npm never accepts the same version twice, so each release needs a new number.
+
+To release (maintainers):
+
+1. Move the Unreleased notes under a new version heading in `CHANGELOG.md`.
+2. Run `npm version patch` (or `minor` or `major`). It updates `package.json` and creates a git tag.
+3. Run `git push --follow-tags`.
+4. Run `npm publish`. It cleans, builds and tests first.
+
 ## Reporting bugs
 
 Include your OS, Node version (`node -v`), llm-dashboard version (`llm-dashboard --version`) and Claude Code version. **Don't paste session logs.** They contain your prompts and code. If a log line triggers the bug, redact it first or describe its shape.

@@ -8,7 +8,7 @@ export const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), ".."
 export const webRoot = join(packageRoot, "dist", "web");
 
 export function defaultProjectsDir(env: NodeJS.ProcessEnv = process.env): string {
-  if (env.CLAUDE_TRACKER_PROJECTS_DIR) return env.CLAUDE_TRACKER_PROJECTS_DIR;
+  if (env.LLM_DASHBOARD_PROJECTS_DIR) return env.LLM_DASHBOARD_PROJECTS_DIR;
   if (env.CLAUDE_CONFIG_DIR) return join(env.CLAUDE_CONFIG_DIR, "projects");
   return join(homedir(), ".claude", "projects");
 }
@@ -107,10 +107,10 @@ export interface ProjectsDirChoice {
 
 /** Pick the transcripts folder: explicit flag/env wins; otherwise the first candidate with sessions, else the first that exists. */
 export function chooseProjectsDir(explicit?: string, env: NodeJS.ProcessEnv = process.env): ProjectsDirChoice {
-  const forced = explicit ?? env.CLAUDE_TRACKER_PROJECTS_DIR;
+  const forced = explicit ?? env.LLM_DASHBOARD_PROJECTS_DIR;
   if (forced) {
     const dir = resolve(forced);
-    return { dir, source: explicit ? "--projects-dir" : "CLAUDE_TRACKER_PROJECTS_DIR", sessions: countSessionFiles(dir), others: [], looked: [dir] };
+    return { dir, source: explicit ? "--projects-dir" : "LLM_DASHBOARD_PROJECTS_DIR", sessions: countSessionFiles(dir), others: [], looked: [dir] };
   }
   const cands = projectsDirCandidates(env);
   const looked = cands.map((c) => c.dir);

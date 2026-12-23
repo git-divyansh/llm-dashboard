@@ -1,6 +1,6 @@
 {
   "name": "llm-dashboard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local Claude Code dashboard: token usage, subagents, context growth and what to change. One command, no setup, no hooks, no cloud.",
   "keywords": [
     "claude",
@@ -38,7 +38,8 @@
     "dist/shared",
     "dist/web",
     "LICENSE",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=22.6"

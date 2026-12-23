@@ -6,6 +6,14 @@
 
 A local viewer for Claude Code sessions. It shows tokens, tool calls, subagents and context growth, and explains why a session used so many tokens. It works on past sessions and on a session as it runs.
 
+## Quick start
+
+```bash
+npx llm-dashboard
+```
+
+That's it. It reads the Claude Code sessions already on your machine and opens a dashboard in your browser. Needs Node.js 22.6 or later.
+
 ## What you get
 
 - **Overview:** a ranked "What to change" list, daily token use, which models, tools and subagents use the most, how your prompts perform, and how well the prompt cache works.
@@ -20,17 +28,6 @@ A local viewer for Claude Code sessions. It shows tokens, tool calls, subagents 
 - Claude Code (the CLI, or the Code tab in Claude Desktop) already used at least once, so there are sessions to read.
 - Works on Windows, macOS, Linux and WSL.
 
-## Why it's different
-
-Other Claude Code monitoring tools (agents-observe, claude-code-hooks-multi-agent-observability, claude-code-otel) share these gaps. llm-dashboard covers each of them:
-
-- **One command, no stack.** The others need Docker, Bun or uv, or a Grafana, Prometheus and Loki stack, plus hooks or environment variables. llm-dashboard is a single Node app with nothing else to run.
-- **Reads past sessions.** The others only see sessions that happened after you installed them. llm-dashboard reads the session logs Claude Code already saves, so your history is there from the first run.
-- **Tracks your usage limits.** None of the others shows token use against the 5-hour or weekly window. llm-dashboard does.
-- **Explains why tokens were spent.** The others show what happened. llm-dashboard ranks the most expensive subagents and tools, flags context bloat and retry loops, and suggests fixes.
-- **Costs no tokens.** It uses no hooks and makes no LLM calls, so your sessions are unchanged. It is local-first, with no cloud, telemetry or API keys.
-- **Tells you what to change.** A ranked list built from your own data: long sessions, idle-gap cache misses, model switches, expensive subagents, oversized tool results, vague prompts. Each item shows the evidence and the estimated tokens saved per week.
-
 ## Install and run
 
 Requires **Node.js 22.6 or later** (`node -v` to check). Nothing else.
@@ -40,8 +37,6 @@ npx llm-dashboard
 ```
 
 It finds your Claude Code sessions, prints a short summary and opens http://127.0.0.1:4317 in your browser. Press Ctrl+C to stop. Run it again while it's running and it opens the existing one instead of starting a second copy.
-
-> Not published to npm yet. Until it is, run it from source: `npm install && npm run build && npm start`
 
 llm-dashboard is an independent open-source tool. It is not made by or affiliated with Anthropic.
 
@@ -69,9 +64,20 @@ llm-dashboard
 | `llm-dashboard setup-statusline` | Print the status line snippet that captures exact plan usage (edits nothing) |
 | `llm-dashboard --help` / `--version` | Help and examples / version |
 
-Sessions are read from `$CLAUDE_TRACKER_PROJECTS_DIR`, else `$CLAUDE_CONFIG_DIR/projects`, else `~/.claude/projects`. On WSL it also checks the Windows side (`/mnt/c/Users/*/.claude/projects`).
+Sessions are read from `$LLM_DASHBOARD_PROJECTS_DIR`, else `$CLAUDE_CONFIG_DIR/projects`, else `~/.claude/projects`. On WSL it also checks the Windows side (`/mnt/c/Users/*/.claude/projects`).
 
 Planned: start automatically at login (background service).
+
+## Why it's different
+
+Other Claude Code monitoring tools (agents-observe, claude-code-hooks-multi-agent-observability, claude-code-otel) share these gaps. llm-dashboard covers each of them:
+
+- **One command, no stack.** The others need Docker, Bun or uv, or a Grafana, Prometheus and Loki stack, plus hooks or environment variables. llm-dashboard is a single Node app with nothing else to run.
+- **Reads past sessions.** The others only see sessions that happened after you installed them. llm-dashboard reads the session logs Claude Code already saves, so your history is there from the first run.
+- **Tracks your usage limits.** None of the others shows token use against the 5-hour or weekly window. llm-dashboard does.
+- **Explains why tokens were spent.** The others show what happened. llm-dashboard ranks the most expensive subagents and tools, flags context bloat and retry loops, and suggests fixes.
+- **Costs no tokens.** It uses no hooks and makes no LLM calls, so your sessions are unchanged. It is local-first, with no cloud, telemetry or API keys.
+- **Tells you what to change.** A ranked list built from your own data: long sessions, idle-gap cache misses, model switches, expensive subagents, oversized tool results, vague prompts. Each item shows the evidence and the estimated tokens saved per week.
 
 ## Troubleshooting
 

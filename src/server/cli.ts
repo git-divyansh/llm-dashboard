@@ -40,7 +40,7 @@ Options
   --port <n>            Port (default ${DEFAULT_PORT}; tries the next ${PORT_RETRIES} if busy)
   --host <addr>         Address to bind (default 127.0.0.1, this machine only)
   --projects-dir <dir>  Where Claude Code keeps transcripts. Auto-detected from
-                        $CLAUDE_TRACKER_PROJECTS_DIR, $CLAUDE_CONFIG_DIR/projects,
+                        $LLM_DASHBOARD_PROJECTS_DIR, $CLAUDE_CONFIG_DIR/projects,
                         ~/.claude/projects (and the Windows side when on WSL)
   --no-open             Don't open the browser
   --verbose             Log indexing and file-watching details

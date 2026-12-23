@@ -22,7 +22,7 @@ test("countSessionFiles counts transcripts and returns -1 for missing dirs", () 
 });
 
 test("explicit dir wins over env", () => {
-  const c = chooseProjectsDir(join(root, "x"), { CLAUDE_TRACKER_PROJECTS_DIR: join(root, "y") });
+  const c = chooseProjectsDir(join(root, "x"), { LLM_DASHBOARD_PROJECTS_DIR: join(root, "y") });
   assert.equal(c.source, "--projects-dir");
   assert.equal(c.sessions, -1);
 });
