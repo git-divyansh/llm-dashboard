@@ -1,0 +1,61 @@
+{
+  "name": "cc-trace",
+  "version": "0.1.0",
+  "description": "Local, zero-setup observability viewer for Claude Code sessions: tokens, tools, subagents, context growth, and why.",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "observability",
+    "tokens",
+    "usage",
+    "cli",
+    "session-viewer"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/git-divyansh/cc-trace.git"
+  },
+  "homepage": "https://github.com/git-divyansh/cc-trace#readme",
+  "bugs": {
+    "url": "https://github.com/git-divyansh/cc-trace/issues"
+  },
+  "type": "module",
+  "bin": {
+    "cc-trace": "dist/server/cli.js"
+  },
+  "files": [
+    "dist/server",
+    "dist/parser",
+    "dist/analysis",
+    "dist/shared",
+    "dist/web",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "start": "node dist/server/cli.js",
+    "dev:server": "node --experimental-strip-types src/server/cli.ts",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:server": "tsc -p tsconfig.json",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build": "npm run build:server && npm run build:web",
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p web/tsconfig.json --noEmit",
+    "clean": "node -e \"import('node:fs').then(f=>f.rmSync('dist',{recursive:true,force:true}))\"",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}
